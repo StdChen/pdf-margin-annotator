@@ -1,0 +1,2142 @@
+/* ==================================================================
+   PDF Margin Annotator — 样式
+   深色 / 浅色主题均使用 Obsidian 变量，保证跟随主题
+   ================================================================== */
+
+.pa-content {
+	padding: 0 !important;
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	overflow: hidden;
+}
+
+.pa-host {
+	position: relative;
+	flex: 1 1 auto;
+	min-height: 0;
+}
+
+.pa-root-host {
+	position: absolute;
+	inset: 0;
+}
+
+/* ---------------------------- 主结构 ---------------------------- */
+
+.pa-root {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	overflow: hidden;
+	background: var(--background-secondary);
+	color: var(--text-normal);
+}
+
+.pa-stage {
+	flex: 1 1 auto;
+	overflow: auto;
+	padding: 22px 24px 96px;
+	position: relative;
+	/* 批注卡片、便签正文需要能被选中复制 */
+	-webkit-user-select: text;
+	user-select: text;
+	scrollbar-gutter: stable;
+}
+
+.pa-stage.pa-loading {
+	opacity: 0.65;
+}
+
+.pa-doc {
+	position: relative;
+	width: max-content;
+	margin: 0 auto;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 18px;
+}
+
+.pa-page {
+	position: relative;
+	background: #fff;
+	box-shadow: 0 2px 14px rgba(0, 0, 0, 0.22);
+	flex: 0 0 auto;
+	overflow: hidden;
+}
+
+.pa-page canvas.pa-canvas {
+	display: block;
+	position: relative;
+	z-index: 0;
+}
+
+/* ---------------------------- 文本层 ---------------------------- */
+
+.pa-textLayer {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	line-height: 1;
+	text-align: initial;
+	z-index: 3;
+	opacity: 0.99;
+	/* Obsidian 的 body 是 user-select:none，必须显式恢复，否则 PDF 文字无法被选中 */
+	-webkit-user-select: text;
+	user-select: text;
+	cursor: text;
+}
+
+.pa-textLayer span,
+.pa-textLayer br {
+	color: transparent;
+	position: absolute;
+	white-space: pre;
+	cursor: text;
+	transform-origin: 0% 0%;
+	-webkit-user-select: text;
+	user-select: text;
+}
+
+/* 铁律：Obsidian 全局 user-select:none 会继承进插件，必须强制恢复，
+   否则 PDF 文字层永远无法被框选 → 完全没法批注 */
+.pa-stage,
+.pa-textLayer,
+.pa-textLayer span,
+.pa-textLayer br {
+	-webkit-user-select: text !important;
+	user-select: text !important;
+}
+
+.pa-textLayer .markedContent {
+	top: 0;
+	height: 0;
+}
+
+/* 空白 span 会在选中时画出一条竖线，直接不参与渲染 */
+.pa-textLayer span:empty {
+	display: none;
+}
+
+/* 铁律：pdf.js 的 <br> 被选中时，Chrome 会额外画出一块选区 ——
+   横向看是每行文字下面多一条"下划线"，纵向叠起来就是页面左侧那条虚线
+   （mozilla/pdf.js#13840）。官方 viewer 的规避办法就是让 br 的选区透明，
+   这里必须照做，并且要 !important（否则会被下面的 user-select:text 规则带出选区色）。 */
+.pa-textLayer br::selection {
+	background: transparent !important;
+	background-color: transparent !important;
+}
+
+.pa-textLayer br::-moz-selection {
+	background: transparent !important;
+	background-color: transparent !important;
+}
+
+.pa-textLayer span::selection {
+	background: rgba(80, 140, 255, 0.32);
+}
+
+.pa-textLayer ::selection {
+	background: rgba(80, 140, 255, 0.32);
+}
+
+/* ---------------------------- 批注图层 ---------------------------- */
+
+.pa-ann-layer {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	pointer-events: none;
+}
+
+.pa-ann {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.pa-ann-part {
+	position: absolute;
+	pointer-events: none;
+	border-radius: 2px;
+}
+
+.pa-ann-squiggly {
+	position: absolute;
+	overflow: visible;
+}
+
+.pa-ann-box {
+	border: 1.5px solid;
+	border-radius: 2px;
+	background: rgba(120, 170, 255, 0.06);
+}
+
+.pa-ann-pen {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+
+.pa-strike::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 50%;
+	height: var(--ink-w, 1.6px);
+	background: var(--ink);
+	transform: translateY(-50%);
+}
+
+.pa-ann-pin {
+	position: absolute;
+	width: 22px;
+	height: 22px;
+	border-radius: 5px;
+	background: var(--fill, #ffe066);
+	border: 1px solid var(--ink, #c99700);
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+	transform: translate(-4px, -4px);
+	padding: 4px 4px 3px;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	justify-content: center;
+	pointer-events: auto;
+	cursor: pointer;
+}
+
+.pa-ann-pin:hover {
+	box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+.pa-pin-line {
+	height: 1.4px;
+	border-radius: 1px;
+	background: var(--ink, #c99700);
+	opacity: 0.75;
+}
+
+.pa-pin-line:last-child {
+	width: 62%;
+}
+
+.pa-ann-stamp {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border: 2px solid;
+	border-radius: 4px;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 1px;
+	transform: rotate(-3deg);
+	background: rgba(255, 255, 255, 0.55);
+	opacity: 0.92;
+}
+
+.pa-ann.has-note .pa-ann-part {
+	filter: saturate(1.05);
+}
+
+.pa-ann.is-flash .pa-ann-part {
+	animation: pa-flash 1.3s ease-out 2;
+}
+
+@keyframes pa-flash {
+	0% {
+		box-shadow: 0 0 0 0 rgba(255, 170, 0, 0.85);
+	}
+	100% {
+		box-shadow: 0 0 0 14px rgba(255, 170, 0, 0);
+	}
+}
+
+/* 可点击模式（浏览 / 擦除） */
+.pa-stage.pa-hitmode .pa-textLayer {
+	pointer-events: none;
+}
+.pa-stage.pa-hitmode .pa-ann-part {
+	pointer-events: auto;
+	cursor: pointer;
+}
+.pa-stage.pa-hitmode .pa-ann:hover .pa-ann-part {
+	outline: 1px solid var(--interactive-accent);
+	outline-offset: 1px;
+}
+
+/* ---------------------------- 绘制 / 编辑层 ---------------------------- */
+
+.pa-capture,
+.pa-live,
+.pa-edit-layer {
+	position: absolute;
+	inset: 0;
+}
+
+.pa-capture {
+	z-index: 6;
+	pointer-events: none;
+}
+
+.pa-live {
+	z-index: 7;
+	pointer-events: none;
+	display: none;
+}
+
+.pa-live.is-active {
+	display: block;
+}
+
+.pa-edit-layer {
+	z-index: 5;
+	pointer-events: none;
+}
+
+.pa-live-box {
+	position: absolute;
+	border: 1.4px dashed var(--ink, #1971c2);
+	background: rgba(25, 113, 194, 0.1);
+	border-radius: 2px;
+}
+
+.pa-live-box.is-ink {
+	border: none;
+	background: none;
+	border-bottom: 2px solid var(--ink, #111);
+	border-radius: 0;
+	opacity: 0.9;
+}
+
+.pa-live-pen {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+
+.pa-root[data-tool='box'] .pa-capture,
+.pa-root[data-tool='pen'] .pa-capture,
+.pa-root[data-tool='note'] .pa-capture,
+.pa-root[data-tool='stamp'] .pa-capture {
+	pointer-events: auto;
+	cursor: crosshair;
+}
+
+.pa-root.pa-editmode .pa-capture {
+	pointer-events: auto;
+	cursor: crosshair;
+}
+
+.pa-root.pa-editmode[data-edit-tool='select'] .pa-capture {
+	pointer-events: none;
+}
+
+.pa-root.pa-editmode .pa-textLayer {
+	pointer-events: none;
+}
+
+.pa-root.pa-editmode .pa-ann {
+	opacity: 0.85;
+}
+
+/* 编辑对象 */
+.pa-eobj {
+	position: absolute;
+	pointer-events: auto;
+	cursor: move;
+	border: 1px solid transparent;
+}
+
+.pa-eobj.is-selected {
+	outline: 1.5px solid var(--interactive-accent);
+	outline-offset: 2px;
+}
+
+.pa-eobj-whiteout {
+	outline: 1px dashed rgba(128, 128, 128, 0.75);
+	outline-offset: -1px;
+}
+
+.pa-eobj-text {
+	width: 100%;
+	height: 100%;
+	white-space: pre-wrap;
+	overflow: hidden;
+	line-height: 1.25;
+	cursor: move;
+	word-break: break-word;
+}
+
+.pa-eobj-text[contenteditable='true'] {
+	cursor: text;
+	outline: 1px dashed var(--interactive-accent);
+	background: rgba(255, 255, 255, 0.9);
+	color: #111;
+}
+
+.pa-eobj img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	pointer-events: none;
+}
+
+.pa-eobj-svg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	pointer-events: none;
+}
+
+.pa-eobj-del {
+	position: absolute;
+	top: -10px;
+	right: -10px;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	background: var(--background-modifier-error);
+	border: 1px solid var(--background-modifier-error-hover);
+	color: #fff;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 18px;
+	text-align: center;
+	display: none;
+	cursor: pointer;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+	z-index: 3;
+}
+
+.pa-eobj.is-selected .pa-eobj-del {
+	display: block;
+}
+
+.pa-eobj-handle {
+	position: absolute;
+	right: -5px;
+	bottom: -5px;
+	width: 10px;
+	height: 10px;
+	border-radius: 2px;
+	background: var(--interactive-accent);
+	display: none;
+	cursor: nwse-resize;
+}
+
+.pa-eobj.is-selected .pa-eobj-handle {
+	display: block;
+}
+
+/* ---------------------------- 浮动工具栏 ---------------------------- */
+
+.pa-toolbar {
+	position: absolute;
+	left: 10px;
+	top: 14px;
+	z-index: 30;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 6px;
+	border-radius: 12px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+	max-height: calc(100% - 28px);
+	overflow: visible;
+	transition: box-shadow 0.15s ease;
+}
+
+/* 拖动手柄：可以按住整条工具栏移动 */
+.pa-grip {
+	width: 32px;
+	height: 16px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--text-faint);
+	cursor: grab;
+	border-radius: 6px;
+	touch-action: none;
+}
+
+.pa-grip:hover {
+	color: var(--text-muted);
+	background: var(--background-modifier-hover);
+}
+
+.pa-grip svg {
+	width: 14px;
+	height: 14px;
+}
+
+.pa-toolbar.is-dragging {
+	box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+	opacity: 0.96;
+	cursor: grabbing;
+}
+
+/* 横排：吸附到上/下边缘时自动切换 */
+.pa-toolbar[data-orient='h'] {
+	flex-direction: row;
+	align-items: center;
+	max-height: none;
+	max-width: calc(100% - 24px);
+	padding: 5px 6px;
+	overflow-x: auto;
+	overflow-y: hidden;
+}
+
+.pa-toolbar[data-orient='h'] .pa-grip {
+	width: 16px;
+	height: 32px;
+	cursor: grab;
+}
+
+.pa-toolbar[data-orient='h'] .pa-divider {
+	width: 1px;
+	height: 22px;
+	margin: 0 2px;
+}
+
+.pa-toolbar[data-orient='h'] .pa-tool {
+	width: 30px;
+	height: 30px;
+	flex: 0 0 auto;
+}
+
+.pa-toolbar[data-orient='h'] .pa-palette,
+.pa-toolbar[data-orient='h'] .pa-stamp-pop {
+	/* 横排时弹出面板定位由 JS 计算，这里只兜底 */
+	top: 100%;
+}
+
+/* 折叠：只留手柄与当前工具 */
+.pa-toolbar.is-collapsed .pa-tool:not(.is-active):not(.pa-collapse-btn),
+.pa-toolbar.is-collapsed .pa-divider {
+	display: none;
+}
+
+.pa-toolbar.is-collapsed .pa-collapse-btn {
+	display: flex;
+}
+
+.pa-tool {
+	width: 32px;
+	height: 32px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 8px;
+	color: var(--text-muted);
+	cursor: pointer;
+	transition: background 0.12s, color 0.12s;
+	position: relative;
+}
+
+.pa-tool:hover {
+	background: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+
+.pa-tool.is-active {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+/* 撤销按钮：栈空了就淡下去 */
+.pa-tool.is-disabled {
+	opacity: 0.32;
+	pointer-events: none;
+}
+
+.pa-tool .svg-icon {
+	width: 17px;
+	height: 17px;
+}
+
+.pa-color-btn {
+	border: 1px solid var(--background-modifier-border);
+}
+
+.pa-color-btn::after {
+	content: '';
+	width: 15px;
+	height: 15px;
+	border-radius: 50%;
+	background: var(--dot, #c99700);
+	box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.6);
+}
+
+.pa-divider {
+	height: 1px;
+	margin: 3px 4px;
+	background: var(--background-modifier-border);
+}
+
+/* 调色板 / 图章弹层 */
+.pa-palette,
+.pa-stamp-pop {
+	position: absolute;
+	z-index: 40;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 10px;
+	box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+	padding: 8px;
+}
+
+.pa-palette {
+	display: grid;
+	grid-template-columns: repeat(4, 18px);
+	gap: 8px;
+	justify-items: center;
+}
+
+.pa-swatch {
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: var(--c);
+	cursor: pointer;
+	border: 1px solid rgba(0, 0, 0, 0.12);
+	box-sizing: border-box;
+	position: relative;
+}
+
+.pa-swatch.is-active {
+	box-shadow: 0 0 0 2px var(--background-primary), 0 0 0 3.5px var(--interactive-accent);
+}
+
+.pa-swatch-sm {
+	width: 14px;
+	height: 14px;
+}
+
+.pa-stamp-pop {
+	width: 150px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.pa-stamp-title {
+	font-size: 11px;
+	color: var(--text-muted);
+	padding-bottom: 2px;
+}
+
+.pa-stamp-item {
+	border: 1.6px solid var(--ink);
+	color: var(--ink);
+	border-radius: 4px;
+	text-align: center;
+	font-size: 12px;
+	font-weight: 600;
+	padding: 3px 0;
+	transform: rotate(-2deg);
+	cursor: pointer;
+}
+
+.pa-stamp-item:hover {
+	background: var(--background-modifier-hover);
+}
+
+/* ---------------------------- 底部 HUD ---------------------------- */
+
+.pa-hud {
+	position: absolute;
+	right: 18px;
+	bottom: 16px;
+	z-index: 30;
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	padding: 4px 8px;
+	border-radius: 10px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+	font-size: 12px;
+	color: var(--text-muted);
+}
+
+.pa-hud-btn {
+	width: 24px;
+	height: 24px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.pa-hud-btn:hover {
+	background: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+
+.pa-hud-btn .svg-icon {
+	width: 14px;
+	height: 14px;
+}
+
+.pa-hud-page {
+	display: flex;
+	align-items: center;
+	gap: 3px;
+	padding: 0 2px;
+}
+
+.pa-page-input {
+	width: 34px;
+	height: 20px;
+	text-align: center;
+	font-size: 12px;
+	padding: 0;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 4px;
+	background: var(--background-secondary);
+	color: var(--text-normal);
+}
+
+.pa-hud-sep {
+	width: 1px;
+	height: 16px;
+	background: var(--background-modifier-border);
+	margin: 0 5px;
+}
+
+.pa-hud-zoom {
+	min-width: 40px;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------- 批注弹窗 ---------------------------- */
+
+.pa-popup,
+.pa-card,
+.pa-stamp-pop,
+.pa-palette,
+.pa-toolbar,
+.pa-hud,
+.pa-btn,
+.pa-eobj {
+	box-sizing: border-box;
+}
+
+.pa-popup {
+	position: absolute;
+	z-index: 60;
+	width: 306px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 12px;
+	box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+	padding: 10px 11px 9px;
+	opacity: 0;
+	transform: translateY(-5px);
+	transition: opacity 0.12s ease, transform 0.12s ease;
+	font-size: 12px;
+}
+
+.pa-popup.is-visible {
+	opacity: 1;
+	transform: none;
+}
+
+.pa-popup-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 8px;
+}
+
+.pa-popup-title {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--text-normal);
+}
+
+.pa-popup-close {
+	width: 20px;
+	height: 20px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 5px;
+	color: var(--text-muted);
+	cursor: pointer;
+}
+
+.pa-popup-close:hover {
+	background: var(--background-modifier-hover);
+}
+
+.pa-popup-close .svg-icon {
+	width: 13px;
+	height: 13px;
+}
+
+/* 批注弹窗的作者 / 时间：与便签一致，但更紧凑 */
+.pa-popup-meta {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	margin: -3px 0 8px;
+}
+
+.pa-popup-who {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--text-normal);
+}
+
+.pa-popup-when {
+	font-size: 10.5px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.pa-popup-types {
+	display: flex;
+	gap: 4px;
+	margin-bottom: 8px;
+}
+
+.pa-type-btn {
+	font-size: 11px;
+	padding: 3px 8px;
+	border-radius: 6px;
+	border: 1px solid var(--background-modifier-border);
+	background: transparent;
+	color: var(--text-muted);
+	cursor: pointer;
+	box-shadow: none;
+	height: auto;
+}
+
+.pa-type-btn.is-active {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+	border-color: transparent;
+}
+
+.pa-type-static {
+	font-size: 11px;
+	color: var(--text-muted);
+	padding: 3px 0;
+}
+
+.pa-popup-colors {
+	display: flex;
+	gap: 9px;
+	margin-bottom: 8px;
+	padding: 2px 0;
+}
+
+.pa-popup-input {
+	width: 100%;
+	min-height: 54px;
+	resize: vertical;
+	font-size: 12px;
+	line-height: 1.5;
+	padding: 6px 8px;
+	border-radius: 7px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+	color: var(--text-normal);
+	font-family: inherit;
+}
+
+.pa-popup-input:focus {
+	outline: none;
+	border-color: var(--interactive-accent);
+}
+
+.pa-popup-foot {
+	display: flex;
+	gap: 6px;
+	margin-top: 8px;
+	align-items: center;
+}
+
+.pa-btn {
+	font-size: 11px;
+	padding: 4px 9px;
+	border-radius: 6px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+	color: var(--text-normal);
+	cursor: pointer;
+	box-shadow: none;
+	height: auto;
+	line-height: 1.5;
+}
+
+.pa-btn:hover {
+	background: var(--background-modifier-hover);
+}
+
+.pa-btn-primary {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+	border-color: transparent;
+}
+
+.pa-btn-danger {
+	color: var(--text-error);
+	border-color: var(--background-modifier-error-hover);
+}
+
+/* ---------------------------- 页边卡片 ---------------------------- */
+
+.pa-margins {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	z-index: 8;
+}
+
+.pa-connectors {
+	position: absolute;
+	left: 0;
+	top: 0;
+	pointer-events: none;
+	z-index: 7;
+	overflow: visible;
+}
+
+.pa-card {
+	position: absolute;
+	pointer-events: auto;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 9px;
+	padding: 6px 7px 7px 10px;
+	font-size: 12px;
+	line-height: 1.5;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+	cursor: pointer;
+	transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.pa-card::before {
+	content: '';
+	position: absolute;
+	left: 4px;
+	top: 8px;
+	bottom: 8px;
+	width: 3px;
+	border-radius: 2px;
+	background: var(--ink);
+	opacity: 0.85;
+}
+
+.pa-card:hover {
+	box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+	transform: translateY(-1px);
+	z-index: 4;
+}
+
+.pa-card-head {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	margin-bottom: 3px;
+	flex-wrap: nowrap;
+}
+
+.pa-card-page {
+	font-size: 10px;
+	font-weight: 600;
+	color: var(--ink);
+	background: var(--fill);
+	border-radius: 3px;
+	padding: 0 4px;
+	opacity: 0.95;
+}
+
+.pa-card-dot {
+	width: 5px;
+	height: 5px;
+	border-radius: 50%;
+	background: var(--ink);
+	opacity: 0.6;
+}
+
+.pa-card-type {
+	font-size: 10px;
+	color: var(--text-faint);
+	/* 「高亮」「便签」这类两字标签必须在一行，不能被挤成上下两行 */
+	white-space: nowrap;
+	flex: 0 0 auto;
+}
+
+.pa-card-actions {
+	margin-left: auto;
+	display: flex;
+	gap: 1px;
+	opacity: 0;
+	transition: opacity 0.12s;
+}
+
+.pa-card:hover .pa-card-actions {
+	opacity: 1;
+}
+
+.pa-card-btn {
+	width: 19px;
+	height: 19px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 4px;
+	color: var(--text-muted);
+}
+
+.pa-card-btn:hover {
+	background: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+
+.pa-card-btn .svg-icon {
+	width: 12px;
+	height: 12px;
+}
+
+.pa-card-thumb {
+	margin: 3px 0 4px;
+	border-radius: 5px;
+	overflow: hidden;
+	border: 1px solid var(--background-modifier-border);
+	cursor: zoom-in;
+}
+
+.pa-card-thumb img {
+	display: block;
+	width: 100%;
+	max-height: 120px;
+	object-fit: cover;
+}
+
+.pa-card-quote {
+	color: var(--text-muted);
+	border-left: 2px solid var(--ink);
+	padding-left: 6px;
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	margin-bottom: 3px;
+}
+
+.pa-card-note {
+	color: var(--text-normal);
+	display: -webkit-box;
+	-webkit-line-clamp: 5;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.pa-card-empty {
+	color: var(--text-faint);
+	font-size: 11px;
+	font-style: italic;
+}
+
+.pa-lightbox {
+	position: absolute;
+	inset: 0;
+	z-index: 80;
+	background: rgba(0, 0, 0, 0.72);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: zoom-out;
+}
+
+.pa-lightbox img {
+	max-width: 82%;
+	max-height: 82%;
+	border-radius: 6px;
+	box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.pa-error {
+	position: absolute;
+	left: 50%;
+	top: 40%;
+	transform: translate(-50%, -50%);
+	max-width: 480px;
+	padding: 18px 20px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-error);
+	border-radius: 10px;
+}
+
+.pa-error-title {
+	font-weight: 600;
+	color: var(--text-error);
+	margin-bottom: 6px;
+}
+
+.pa-error-body {
+	font-size: 12px;
+	color: var(--text-muted);
+	word-break: break-all;
+}
+
+/* ---------------------------- 编辑栏 ---------------------------- */
+
+.pa-editbar {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 10px;
+	background: var(--background-secondary);
+	border-bottom: 1px solid var(--background-modifier-border);
+	flex: 0 0 auto;
+	font-size: 12px;
+	overflow-x: auto;
+}
+
+.pa-eb-label {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	font-weight: 600;
+	color: var(--text-normal);
+	padding-right: 4px;
+	white-space: nowrap;
+}
+
+.pa-eb-label .svg-icon {
+	width: 14px;
+	height: 14px;
+	color: var(--interactive-accent);
+}
+
+.pa-eb-group {
+	display: flex;
+	gap: 2px;
+}
+
+.pa-eb-btn {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 4px 8px;
+	border-radius: 6px;
+	color: var(--text-muted);
+	cursor: pointer;
+	white-space: nowrap;
+}
+
+.pa-eb-btn:hover {
+	background: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+
+.pa-eb-btn.is-active {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.pa-eb-ico .svg-icon {
+	width: 13px;
+	height: 13px;
+}
+
+.pa-eb-sep {
+	width: 1px;
+	height: 16px;
+	background: var(--background-modifier-border);
+}
+
+.pa-eb-spacer {
+	flex: 1 1 auto;
+}
+
+.pa-eb-save,
+.pa-eb-exit {
+	font-size: 12px;
+	padding: 4px 12px;
+	border-radius: 6px;
+	cursor: pointer;
+	border: 1px solid transparent;
+	box-shadow: none;
+	height: auto;
+}
+
+.pa-eb-save {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.pa-eb-exit {
+	background: transparent;
+	color: var(--text-muted);
+	border-color: var(--background-modifier-border);
+}
+
+.pa-eb-exit:hover {
+	color: var(--text-normal);
+	background: var(--background-modifier-hover);
+}
+
+/* ---------------------------- 侧栏 ---------------------------- */
+
+.pa-side {
+	padding: 0 !important;
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	font-size: 12px;
+}
+
+.pa-side-head {
+	padding: 10px 12px 8px;
+	border-bottom: 1px solid var(--background-modifier-border);
+	position: relative;
+}
+
+.pa-side-title {
+	font-weight: 600;
+	font-size: 13px;
+	color: var(--text-normal);
+	cursor: pointer;
+	padding-right: 24px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.pa-side-title:hover {
+	color: var(--interactive-accent);
+}
+
+.pa-side-meta {
+	font-size: 11px;
+	color: var(--text-faint);
+	margin-top: 2px;
+}
+
+.pa-side-actions {
+	position: absolute;
+	right: 8px;
+	top: 8px;
+}
+
+.pa-icon-btn {
+	width: 22px;
+	height: 22px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 5px;
+	color: var(--text-muted);
+	cursor: pointer;
+}
+
+.pa-icon-btn:hover {
+	background: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+
+.pa-icon-btn .svg-icon {
+	width: 14px;
+	height: 14px;
+}
+
+.pa-side-search {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	margin: 8px 12px 6px;
+	padding: 0 7px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	background: var(--background-secondary);
+}
+
+.pa-search-ico .svg-icon {
+	width: 13px;
+	height: 13px;
+	color: var(--text-faint);
+}
+
+.pa-side-search input {
+	flex: 1;
+	border: none;
+	background: transparent;
+	box-shadow: none;
+	padding: 5px 0;
+	font-size: 12px;
+	color: var(--text-normal);
+	height: auto;
+}
+
+.pa-side-search input:focus {
+	outline: none;
+	box-shadow: none;
+}
+
+.pa-side-tabs {
+	display: flex;
+	gap: 4px;
+	padding: 0 12px;
+}
+
+.pa-tab {
+	font-size: 11px;
+	padding: 3px 9px;
+	border-radius: 20px;
+	border: 1px solid var(--background-modifier-border);
+	background: transparent;
+	color: var(--text-muted);
+	cursor: pointer;
+	box-shadow: none;
+	height: auto;
+}
+
+.pa-tab.is-active {
+	background: var(--text-normal);
+	color: var(--background-primary);
+	border-color: transparent;
+}
+
+.pa-side-colors {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 7px;
+	padding: 8px 12px 4px;
+}
+
+.pa-clear-filter {
+	margin-left: auto;
+	font-size: 10px;
+	color: var(--text-faint);
+	cursor: pointer;
+}
+
+.pa-clear-filter:hover {
+	color: var(--text-normal);
+}
+
+.pa-side-stats {
+	padding: 2px 12px 6px;
+	font-size: 10px;
+	color: var(--text-faint);
+}
+
+.pa-side-list {
+	flex: 1 1 auto;
+	overflow-y: auto;
+	padding: 0 8px 16px;
+}
+
+.pa-group-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	font-size: 10px;
+	letter-spacing: 0.6px;
+	color: var(--text-faint);
+	padding: 10px 4px 4px;
+	position: sticky;
+	top: 0;
+	background: var(--background-primary);
+	z-index: 1;
+}
+
+.pa-group-count {
+	color: var(--text-faint);
+}
+
+.pa-scard {
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 8px;
+	padding: 7px 8px 8px 10px;
+	margin-bottom: 6px;
+	cursor: pointer;
+	position: relative;
+	background: var(--background-primary);
+	transition: border-color 0.12s, box-shadow 0.12s;
+}
+
+.pa-scard::before {
+	content: '';
+	position: absolute;
+	left: 3px;
+	top: 7px;
+	bottom: 7px;
+	width: 3px;
+	border-radius: 2px;
+	background: var(--ink);
+}
+
+.pa-scard:hover {
+	border-color: var(--interactive-accent);
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+}
+
+.pa-scard-head {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	margin-bottom: 3px;
+}
+
+.pa-badge {
+	font-size: 10px;
+	font-weight: 600;
+	color: var(--ink);
+	background: var(--fill);
+	border-radius: 3px;
+	padding: 0 4px;
+	cursor: pointer;
+}
+
+.pa-scard-type {
+	font-size: 10px;
+	color: var(--text-faint);
+	white-space: nowrap;
+	flex: 0 0 auto;
+}
+
+.pa-scard-acts {
+	margin-left: auto;
+	display: flex;
+	gap: 1px;
+	opacity: 0;
+	transition: opacity 0.12s;
+}
+
+.pa-scard:hover .pa-scard-acts {
+	opacity: 1;
+}
+
+.pa-quote {
+	color: var(--text-muted);
+	border-left: 2px solid var(--ink);
+	padding-left: 6px;
+	margin-bottom: 4px;
+	display: -webkit-box;
+	-webkit-line-clamp: 4;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+/* 侧栏批注正文：独立类名，不能复用 .pa-note（那是 UPDF 便签弹窗，绝对定位 340px） */
+.pa-scard-note {
+	color: var(--text-normal);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	max-height: 8em;
+	overflow-y: auto;
+}
+
+.pa-side-empty {
+	padding: 26px 16px;
+	text-align: center;
+	color: var(--text-faint);
+}
+
+.pa-side-empty-title {
+	font-weight: 600;
+	color: var(--text-muted);
+	margin-bottom: 6px;
+}
+
+.pa-side-empty-body {
+	font-size: 11px;
+	line-height: 1.6;
+}
+
+/* ---------------------------- 模态框 ---------------------------- */
+
+.pa-modal .pa-modal-hint {
+	font-size: 12px;
+	color: var(--text-muted);
+	line-height: 1.6;
+	background: var(--background-secondary);
+	border-radius: 6px;
+	padding: 8px 10px;
+	margin: 8px 0;
+}
+
+.pa-modal-foot {
+	display: flex;
+	gap: 8px;
+	justify-content: flex-end;
+	margin-top: 14px;
+}
+
+.pa-sign-canvas {
+	width: 100%;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 8px;
+	background: #fff;
+	cursor: crosshair;
+	touch-action: none;
+}
+
+.pa-pagemgr {
+	width: 620px;
+	max-width: 92vw;
+}
+
+.pa-page-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+	gap: 8px;
+	max-height: 52vh;
+	overflow-y: auto;
+	padding: 4px;
+}
+
+.pa-page-item {
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 8px;
+	padding: 5px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	background: var(--background-secondary);
+}
+
+.pa-page-thumb {
+	width: 100%;
+	height: 110px;
+	object-fit: contain;
+	background: #fff;
+	border-radius: 4px;
+}
+
+.pa-page-thumb-blank {
+	background: repeating-linear-gradient(45deg, #fff, #fff 6px, #eee 6px, #eee 12px);
+}
+
+.pa-page-num {
+	font-size: 11px;
+	color: var(--text-muted);
+	display: flex;
+	gap: 4px;
+	justify-content: center;
+}
+
+.pa-page-rot {
+	color: var(--interactive-accent);
+}
+
+.pa-page-ops {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px;
+}
+
+.pa-mini-btn {
+	font-size: 10px;
+	padding: 1px 5px;
+	border-radius: 4px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-primary);
+	color: var(--text-muted);
+	cursor: pointer;
+	box-shadow: none;
+	height: auto;
+	line-height: 1.5;
+}
+
+.pa-mini-btn:hover {
+	color: var(--text-normal);
+	border-color: var(--interactive-accent);
+}
+
+.pa-mini-btn[disabled] {
+	opacity: 0.4;
+	cursor: default;
+}
+
+.pa-settings-tips {
+	font-size: 13px;
+	line-height: 1.9;
+	color: var(--text-muted);
+}
+
+/* ---------------------------- 选区浮动工具条 ---------------------------- */
+
+.pa-selbar {
+	position: absolute;
+	z-index: 40;
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	padding: 4px;
+	border-radius: 10px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
+}
+
+.pa-selbar-btn {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	height: 26px;
+	padding: 0 8px;
+	border-radius: 7px;
+	font-size: 12px;
+	color: var(--text-normal);
+	cursor: pointer;
+	white-space: nowrap;
+}
+
+.pa-selbar-btn:hover {
+	background: var(--background-modifier-hover);
+}
+
+.pa-selbar-ico {
+	display: inline-flex;
+	align-items: center;
+}
+
+.pa-selbar-ico svg {
+	width: 14px;
+	height: 14px;
+}
+
+/* ---------------------------- 翻译面板 ---------------------------- */
+
+.pa-tr {
+	position: absolute;
+	z-index: 45;
+	width: 420px;
+	max-width: calc(100% - 24px);
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px 14px 10px;
+	border-radius: 12px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	box-shadow: 0 16px 40px rgba(0, 0, 0, 0.26);
+}
+
+.pa-tr-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font-size: 12px;
+	color: var(--text-muted);
+}
+
+.pa-tr-title {
+	font-weight: 600;
+	letter-spacing: 0.02em;
+}
+
+.pa-tr-src {
+	font-size: 12px;
+	line-height: 1.6;
+	color: var(--text-muted);
+	max-height: 96px;
+	overflow: auto;
+	padding: 8px 10px;
+	border-radius: 8px;
+	background: var(--background-secondary);
+	-webkit-user-select: text;
+	user-select: text;
+}
+
+.pa-tr-out {
+	font-size: 14px;
+	line-height: 1.7;
+	color: var(--text-normal);
+	max-height: 220px;
+	overflow: auto;
+	min-height: 44px;
+	padding: 8px 10px;
+	border-radius: 8px;
+	border: 1px solid var(--background-modifier-border);
+	-webkit-user-select: text;
+	user-select: text;
+}
+
+.pa-tr-acts {
+	display: flex;
+	gap: 8px;
+	justify-content: flex-end;
+}
+
+/* ---------------------------- 线宽选择 ---------------------------- */
+
+/* 线宽入口：只在有粗细概念的工具（手绘/框选/下划线/删除线/波浪线）右下角出现一个小三角。
+   视觉上 6px，但热区留 14px —— 否则这么小的三角根本点不中。 */
+.pa-tool.has-width .pa-tool-caret {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	width: 14px;
+	height: 14px;
+	background: transparent;
+	cursor: pointer;
+}
+
+.pa-tool.has-width .pa-tool-caret::after {
+	content: '';
+	position: absolute;
+	right: 2px;
+	bottom: 2px;
+	width: 6px;
+	height: 6px;
+	background: currentColor;
+	clip-path: polygon(100% 0, 100% 100%, 0 100%);
+	opacity: 0.42;
+	transition: opacity 0.12s;
+}
+
+.pa-tool.has-width:hover .pa-tool-caret::after {
+	opacity: 0.85;
+}
+
+.pa-tool.has-width .pa-tool-caret:hover::after {
+	opacity: 1;
+}
+
+/* 横排时按钮更紧凑，小三角再小一点 */
+.pa-toolbar[data-orient='h'] .pa-tool.has-width .pa-tool-caret::after {
+	width: 5px;
+	height: 5px;
+	right: 1px;
+	bottom: 1px;
+}
+
+.pa-width-pop {
+	position: absolute;
+	z-index: 40;
+	min-width: 132px;
+	padding: 8px;
+	border-radius: 10px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.pa-width-item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 5px 8px;
+	border-radius: 7px;
+	cursor: pointer;
+}
+
+.pa-width-item:hover {
+	background: var(--background-modifier-hover);
+}
+
+.pa-width-item.is-active {
+	background: var(--background-modifier-hover);
+	box-shadow: inset 0 0 0 1px var(--interactive-accent);
+}
+
+.pa-width-line {
+	width: 62px;
+	border-radius: 4px;
+	background: var(--text-normal);
+}
+
+.pa-width-num {
+	font-size: 11px;
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------- UPDF 风格便签 ---------------------------- */
+
+.pa-note {
+	position: absolute;
+	z-index: 44;
+	width: 340px;
+	min-width: 260px;
+	max-width: calc(100vw - 32px);
+	min-height: 240px;
+	max-height: calc(100vh - 32px);
+	border-radius: 14px;
+	background: var(--fill, #ffe066);
+	border: 1px solid rgba(0, 0, 0, 0.08);
+	box-shadow: 0 18px 44px rgba(0, 0, 0, 0.3);
+	/* 大小可由用户拖拽调整（右下角手柄） */
+	resize: both;
+	overflow: auto;
+	display: flex;
+	flex-direction: column;
+	/* 便签是固定浅色面：文字必须深色，否则深色主题下浅色字看不见 */
+	color: #1b1b1b;
+}
+
+.pa-note-head {
+	height: 30px;
+	flex: 0 0 30px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	position: relative;
+	font-size: 12.5px;
+	font-weight: 600;
+	letter-spacing: 0.16em;
+	color: var(--ink, #8a6d00);
+	background: rgba(255, 255, 255, 0.28);
+	border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+.pa-note-close {
+	position: absolute;
+	right: 6px;
+	top: 4px;
+	width: 22px;
+	height: 22px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 6px;
+	color: var(--ink, #8a6d00);
+	cursor: pointer;
+}
+
+.pa-note-close:hover {
+	background: rgba(0, 0, 0, 0.09);
+}
+
+.pa-note-close .svg-icon {
+	width: 14px;
+	height: 14px;
+}
+
+.pa-note-body {
+	padding: 10px 12px 0;
+}
+
+.pa-note-meta {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	margin-bottom: 8px;
+}
+
+.pa-note-who {
+	font-size: 13px;
+	font-weight: 600;
+	color: #1b1b1b;
+}
+
+.pa-note-when {
+	font-size: 11.5px;
+	color: rgba(0, 0, 0, 0.45);
+	font-variant-numeric: tabular-nums;
+}
+
+/* 批注原文只读区：点开批注首要目的是「看」 */
+.pa-note-quote {
+	margin-bottom: 8px;
+	padding: 7px 9px;
+	border-radius: 7px;
+	background: rgba(255, 255, 255, 0.58);
+	color: #1b1b1b;
+	font-size: 12.5px;
+	line-height: 1.6;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	max-height: 132px;
+	overflow-y: auto;
+}
+
+.pa-note-acts {
+	display: flex;
+	gap: 6px;
+	margin-bottom: 8px;
+}
+
+.pa-note-act {
+	font-size: 11.5px;
+	padding: 4px 8px;
+	border: 1px solid rgba(0, 0, 0, 0.12);
+	border-radius: 6px;
+	background: rgba(255, 255, 255, 0.62);
+	color: #1b1b1b;
+	cursor: pointer;
+}
+
+.pa-note-act:hover {
+	background: rgba(255, 255, 255, 0.9);
+}
+
+.pa-note-ta {
+	width: 100%;
+	min-height: 200px;
+	max-height: 42vh;
+	resize: vertical;
+	padding: 10px 12px;
+	border-radius: 8px;
+	border: none;
+	outline: none;
+	background: #fff;
+	color: #1b1b1b;
+	font-size: 14px;
+	line-height: 1.65;
+	font-family: inherit;
+	box-sizing: border-box;
+	-webkit-user-select: text;
+	user-select: text;
+}
+
+.pa-note-body .pa-note-ta {
+	margin-bottom: 10px;
+}
+
+.pa-note-foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 8px 12px 12px;
+}
+
+.pa-note-del {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	border-radius: 7px;
+	color: rgba(0, 0, 0, 0.5);
+	cursor: pointer;
+}
+
+.pa-note-del:hover {
+	background: rgba(0, 0, 0, 0.08);
+	color: #c92a2a;
+}
+
+.pa-note-del svg {
+	width: 15px;
+	height: 15px;
+}
+
+.pa-note-colors {
+	display: grid;
+	grid-template-columns: repeat(8, 18px);
+	align-items: center;
+	gap: 6px;
+}
+
+.pa-note-swatch {
+	width: 18px;
+	height: 18px;
+	border-radius: 4px;
+	background: var(--c);
+	cursor: pointer;
+	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.pa-note-swatch.is-active {
+	box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px rgba(0, 0, 0, 0.28);
+}
+
+/* ---------------------------- 改字面板 ---------------------------- */
+
+.pa-retouch {
+	position: absolute;
+	z-index: 46;
+	width: 412px;
+	max-width: calc(100% - 24px);
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 12px 14px;
+	border-radius: 12px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+}
+
+.pa-rt-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--text-muted);
+	letter-spacing: 0.04em;
+}
+
+.pa-rt-label {
+	font-size: 11.5px;
+	color: var(--text-muted);
+	flex: 0 0 auto;
+}
+
+.pa-rt-orig {
+	display: flex;
+	gap: 8px;
+	align-items: baseline;
+	padding: 7px 9px;
+	border-radius: 8px;
+	background: var(--background-secondary);
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.pa-rt-orig-text {
+	color: var(--text-normal);
+	-webkit-user-select: text;
+	user-select: text;
+	word-break: break-all;
+}
+
+.pa-rt-field {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+}
+
+.pa-rt-input {
+	width: 100%;
+	min-height: 62px;
+	max-height: 160px;
+	resize: vertical;
+	padding: 8px 10px;
+	border-radius: 8px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-primary);
+	color: var(--text-normal);
+	font-size: 14px;
+	line-height: 1.6;
+	font-family: inherit;
+	box-sizing: border-box;
+	outline: none;
+}
+
+.pa-rt-input:focus {
+	border-color: var(--interactive-accent);
+}
+
+.pa-rt-row {
+	display: flex;
+	gap: 14px;
+	align-items: center;
+	flex-wrap: wrap;
+}
+
+.pa-rt-mini {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.pa-rt-num {
+	width: 62px;
+	height: 26px;
+	padding: 0 6px;
+	border-radius: 6px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-primary);
+	color: var(--text-normal);
+	font-size: 12px;
+	box-sizing: border-box;
+}
+
+.pa-rt-color {
+	width: 30px;
+	height: 26px;
+	padding: 0;
+	border-radius: 6px;
+	border: 1px solid var(--background-modifier-border);
+	background: transparent;
+	cursor: pointer;
+}
+
+.pa-rt-acts {
+	display: flex;
+	gap: 8px;
+	justify-content: flex-end;
+}
+
+.pa-btn-primary {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+	border-color: transparent;
+}
+
+.pa-btn-primary:hover {
+	background: var(--interactive-accent-hover);
+}
+
+/* 改字预览：绝对定位的单行文字，位置/字号/基线都与写入端一致（所见即所写） */
+.pa-eobj-retouch {
+	position: absolute;
+	display: block;
+	padding: 0;
+	margin: 0;
+	line-height: 1;
+	white-space: pre;
+	overflow: visible;
+	pointer-events: none;
+}
+
+/* 拖动排序中的工具按钮 */
+.pa-tool.is-dragging-item {
+	opacity: 0.45;
+	outline: 1.5px dashed var(--interactive-accent);
+	outline-offset: 1px;
+}
+
+/* ---------------- 改字：就地编辑器 ---------------- */
+.pa-inline-edit {
+	position: absolute;
+	z-index: 42;
+	box-sizing: content-box;
+	padding: 0 2px;
+	min-width: 56px;
+	border-radius: 2px;
+	outline: 1.5px solid var(--interactive-accent);
+	box-shadow: 0 0 0 3px rgba(124, 108, 246, 0.16);
+	white-space: pre;
+	overflow: visible;
+	cursor: text;
+	user-select: text !important;
+	caret-color: var(--interactive-accent);
+}
+
+.pa-inline-hint {
+	position: absolute;
+	z-index: 43;
+	padding: 2px 8px;
+	border-radius: 4px;
+	font-size: 11px;
+	line-height: 1.5;
+	white-space: nowrap;
+	color: #fff;
+	background: rgba(30, 30, 34, 0.92);
+	pointer-events: none;
+	transform: translateY(2px);
+}

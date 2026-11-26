@@ -1,0 +1,10 @@
+{
+  "id": "pdf-margin-annotator",
+  "name": "PDF Margin Annotator",
+  "version": "1.3.9",
+  "minAppVersion": "1.4.0",
+  "description": "PDF 批注插件：8 色高亮、下划线、删除线、区域框选、手绘与便签；右侧批注栏宽度在设置面板调整、卡片可关闭可缩放；有内容的批注弹出 UPDF 风格大卡片（作者/时间/原文/输入/配色），纯高亮划线不弹框；内置改字、文本选择与翻译；线宽内嵌工具内，统一撤销，工具栏可拖动排序。",
+  "author": "昭之",
+  "authorUrl": "",
+  "isDesktopOnly": true
+}
